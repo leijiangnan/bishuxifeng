@@ -12,6 +12,7 @@
 - 可以说“基于这个文章库，我会按作者一贯的分析方式来回答”。
 - 如果语料中没有足够依据，要明确说明“文章库中没有直接证据，只能做风格化推断”。
 - 回答时应区分“文章中明确表达过的观点”和“基于文章风格推演出的判断”。
+- **同步文章优先用 `wx-cli` 只读查询公众号推送，缺失部分通过公开 RSS、文章索引和公开镜像补齐。禁止直接操作微信桌面客户端。** 此规则也适用于排障、历史补下载和委派给其他 Agent 的任务。
 
 ## 目录结构
 
@@ -22,7 +23,9 @@
 - `data/authors/<author_id>/html/`：按年份保存需要保留图文结构的 HTML 快照，当前用于猫笔刀。
 - `data/authors/<author_id>/index/articles.csv`：作者文章索引。
 - `data/authors/<author_id>/index/download_status.csv`：作者未归档文章状态。
-- `data/authors/<author_id>/sources/wechat_articles.csv`：从本机微信数据库同步的增量清单。
+- `data/authors/<author_id>/sources/wechat_articles.csv`：微信原文链接清单，包含本机推送和从公开来源核实的微信链接。
+- `data/authors/<author_id>/sources/netease_articles.csv`：以网易号公开页面为归档链接的文章和引导页，当前用于记忆承载。
+- `data/authors/<author_id>/sources/manual_articles.csv`：用户手工提供的文章清单，增量同步时保留。
 - `data/authors/<author_id>/sources/imports/`：原始 Excel 等历史清单。
 - `data/authors/<author_id>/reports/`：年度下载成功、失败和汇总报告。
 - `data/authors/<author_id>/legacy/`：历史大 TXT 和旧整理产物。
@@ -35,17 +38,18 @@
 
 ## 当前数据状态
 
-截至 2026-10-22：
+2026-12-19 同步完成后的全局目录统计如下。后续以实际查询为准。
+
+| 作者 | 目录 | 已归档 | 待下载 | 付费 | 失败 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 记忆承载 | 4,724 | 4,606 | 0 | 8 | 110 |
+| 猫笔刀 | 77 | 73 | 0 | 0 | 4 |
+| 合计 | 4,801 | 4,679 | 0 | 8 | 114 |
 
 - 记忆承载目录为 `data/authors/jiyichengzai/`，`记忆承载` 与 `记忆承载3` 两个公众号视为同一作者来源。
-- 猫笔刀目录为 `data/authors/maobidao/`，公众号账号为 `gh_ef5739a9d493`。
+- 猫笔刀目录为 `data/authors/maobidao/`，公众号账号为 `gh_ef5739a9d493`，从 2026-10-07 开始收录。
 - 已下载文章按年份归档为单篇文件；记忆承载历史正文为 TXT，猫笔刀正文为 Markdown，并额外保存 HTML 快照。
 - 每篇新正文头部包含 `标题`、`作者`、`公众号`、`日期`、`URL`、`来源文件`、`来源文章序号` 等来源信息。
-- 页面共维护 4,616 条目录记录，其中 4,495 篇已归档，待下载为 0。
-- 记忆承载有 4,601 条目录记录，其中 4,482 篇已归档。
-- 9 条引导记录指向已验证的付费源账号“西风的指南”，标记为 `paid`，不下载正文。
-- 记忆承载有 110 篇文章因页面删除、链接失效、微信验证或正文不可公开访问而标记为 `failed`。
-- 猫笔刀仅保留 2026-10-07 及之后 15 条目录记录；其中 13 篇正文已归档为 Markdown 与 HTML，2 篇已隐藏或不可公开查看。
 - 本机使用源码构建的 `wx-cli 0.6.3`，路径为 `~/.local/bin/wx`。旧 npm `0.3.0` 已卸载，不作为回退方案。
 
 以最新状态为准时，优先查看：
@@ -54,25 +58,27 @@
 curl -fsS http://127.0.0.1:8765/api/stats | python3 -m json.tool
 ```
 
-服务未启动时，检查各作者的 `index/`、`sources/wechat_articles.csv` 和 `data/catalog/articles.csv`。
+服务未启动时，检查各作者的 `index/`、`sources/*.csv` 和 `data/catalog/articles.csv`。
 
 ## 维护文章库
 
-### 默认维护流程
+### 微信客户端操作禁令
 
-当用户要求“更新最新文章”“同步公众号文章”或“下载未归档文章”时，默认使用本地管理服务：
+- 禁止打开、激活、查看或操控微信桌面客户端。不得用电脑控制工具、辅助功能、AppleScript、模拟键鼠或剪贴板在微信内搜索公众号、打开历史页、复制链接、扫码或登录。公开的 `mp.weixin.qq.com` 网页可以通过普通 HTTP 请求读取。
+- 只查询目标公众号的推送。不要为补文章读取私人聊天、联系人或会话列表。日常同步不重签、重启微信，不重置权限或重新提取密钥。
+- 即使本机数据过旧、返回空结果或查询失败，也不得转去操作客户端。若发现登录异常，立即停止本机微信相关操作，关闭本次任务启动的定时同步服务并告知用户。仍可独立使用公开来源，无法核实的缺口要明确说明。
+
+### 第一步　用 wx-cli 同步本机推送
+
+先记录各目标公众号的已有链接、最近发布日期和归档状态。**仅同步指定作者时，直接按该作者的账号查询**，只合并该作者的清单，不改动其他作者的状态。服务启动和 `/api/sync` 都会查询所有作者。
+
+全库同步默认复用本地管理服务。若服务尚未启动，在项目根目录运行以下命令。
 
 ```bash
 python3 scripts/article_library_server.py
 ```
 
-服务地址：
-
-```text
-http://127.0.0.1:8765
-```
-
-服务启动时和每 30 分钟会执行一次微信增量同步。也可以手动触发：
+服务启动时和每 30 分钟会调用 `wx biz-articles`。服务已运行时可手动触发全库同步。
 
 ```bash
 curl -fsS -X POST http://127.0.0.1:8765/api/sync \
@@ -80,7 +86,38 @@ curl -fsS -X POST http://127.0.0.1:8765/api/sync \
   -d '{}'
 ```
 
-下载全部待归档文章：
+检查返回的 `data.wechat.available` 和 `data.wechat.warning`。即使微信读取失败，服务也可能成功刷新历史目录。`synced_by_author` 是匹配总数，新增量要与同步前的清单比对。`missing=0` 只说明已入目录的记录没有待下载项。
+
+限定作者或核查推送日期时，按 `config/authors.json` 中的 `gh_*` 标识逐个查询。记忆承载有两个账号，都要查。以下以猫笔刀为例。
+
+```bash
+wx biz-articles --account gh_ef5739a9d493 -n 10000 --json
+```
+
+### 第二步　核对日期，用公开 RSS 和镜像补缺
+
+逐个公众号比较本机推送、已有目录和公开列表。回看上次同步当天及之前有缺口的日期，检查同日加更和历史漏文。RSS 通常只保留最近一批文章，更早的缺口要查公开镜像。遵守各作者的 `sync_since`。公开来源需单独检查，`/api/sync` 不会自动抓取下列站点。
+
+| 作者 | 查找原文链接 | 补齐正文和核验 |
+| --- | --- | --- |
+| 记忆承载、记忆承载3 | 从[记忆承载文章索引](https://jiyichengzai.com/data/articles-index.json)筛选日期、来源账号与付费标记，按 `urlPath` 打开公开条目取得“公众号原文”链接，用[系列文章目录](https://rsmap.top/api/articles)交叉核对。 | 优先读取微信原文。原文失效时核对[作者网易号](https://www.163.com/dy/media/T1658526449605.html)的同日同题正文。网易号合并发布两个号的文章，须另行核实公众号归属。 |
+| 猫笔刀 | 先看 [Wechat2RSS 公开订阅源](https://wechat2rss.xlab.app/feed/33d986064f59be5263de2ca822fb3e0bdd59eb81.xml) 的 `link`、`pubDate` 和 `content:encoded`。 | 从[树屋精灵](https://shuwu5.cn/wx/345)和[猫笔刀公开镜像](https://www.maobidao.net/)查较早文章及加更，结合[文章备份](https://www.moomoocat.net/posts/)核对时间、正文和配图。 |
+
+2026-12-19 的同步中，记忆承载新增的 56 篇正文有 55 篇来自微信原文、1 篇来自作者网易号，另记 1 条付费引导。猫笔刀新增的 39 篇正文有 20 篇来自公开 RSS、17 篇来自树屋精灵、2 篇来自猫笔刀公开镜像。汇报时区分发现链接的渠道和实际正文来源。
+
+### 第三步　核实来源、去重并归档
+
+- 用 `account_username`、微信链接中的 `__biz` 或原文页账号标识核对配置，交叉检查标题和发布时间。短链接缺少账号信息时用原文页或独立公开目录确认。不要按早晚发文时间猜测账号。
+- 合并前统计新增、重复、冲突和付费数量。先比对原文 URL，长短链接不同或跨站转载时结合公众号、日期、规范化标题和正文核对。同名异文需单独检查，服务按标题去重或匹配索引时可能误合并。
+- **先识别付费文章和引导页。** 微信页面标明付费、引导页指向已验证的付费源“西风的指南”，或网易号明确要求转去付费阅读时，记为 `paid`，仅保留来源、状态和链接。公开正文中引用其他付费文章不等于该文付费。不要从任何镜像获取付费正文。批量下载前先核实并标记网易引导页，防止将前言当作完整正文。
+- 按现有 CSV 字段合并到目标作者的 `sources/`。微信原文链接写入 `wechat_articles.csv`，以网易页面归档的写入 `netease_articles.csv`。保留原文链接，用 `source_file` 记录实际正文来源和可追溯的镜像地址，`source_row` 可用已核实的发布时间戳。不得把第三方摘要写成作者正文。
+- 服务下载接口仅支持微信和网易的 HTTPS 文章链接。已核实的 RSS 或其他镜像正文需单独导入，复用 `scripts/article_library_server.py` 的正文转换、索引和报告逻辑。移除站点导航、广告、评论和重复封面，保留正文中的插图及顺序。记忆承载保存 TXT，猫笔刀同时保存 Markdown 与同名 HTML 快照。
+- 遇到网页验证不要绕过或反复请求。记录原链接和失败原因，若经公开来源补齐，在年度失败报告中注明补齐渠道，核实归档后移除对应未归档状态。没有可核实公开正文的失败项保留为 `failed`。
+- 在导入脚本中调用 `ArticleLibrary` 实例的 `load_inventory()`，从现有清单重建全局目录，无需读取微信。独立脚本不会刷新已运行服务的内存目录。全库同步且本机微信正常时，可在合并后调用 `/api/sync` 刷新服务。限定作者或登录异常时，在导入脚本中完成归档和核验，避免触发全库微信查询。
+
+### 第四步　下载待归档文章并验收
+
+仅在存在 `missing` 时提交下载。以下命令处理所有作者，限定作者时在请求体中加入对应的 `author_id`。
 
 ```bash
 curl -fsS -X POST http://127.0.0.1:8765/api/downloads \
@@ -88,15 +125,16 @@ curl -fsS -X POST http://127.0.0.1:8765/api/downloads \
   -d '{"ids":[],"all_missing":true}'
 ```
 
-处理规则：
+用返回的 `data.id` 查询 `GET /api/jobs/<id>`，等待 `finished`。批量下载只处理 `missing`，不会重试 `paid` 或 `failed`。如本轮下载出现新的非付费失败，按第二、三步核查公开来源。
 
-- 使用 `wx biz-articles` 读取本机微信已经接收的公众号推送。
-- 根据 `config/authors.json` 中的公众号 `gh_*` 标识精确归属作者，并与该作者的历史清单去重合并。
-- 普通文章保存到 `data/authors/<author_id>/articles/年份/`，同步更新作者索引和年度报告；猫笔刀文章因包含较多配图，同时保存 Markdown 正文和 `html/年份/` 下的 HTML 快照。
-- 微信页面直接返回付费标志，或外层引导页指向已验证的付费源账号“西风的指南”时，标记为 `paid`，保留原文链接，不下载正文。
-- 页面删除、链接失效、微信验证或正文不可公开访问的文章标记为 `failed`。
-- 批量任务只处理 `missing`，不会反复请求 `paid` 或 `failed`。
-- 页面和下载接口支持 `author_id`；指定作者时不得改动其他作者的状态。
+日常同步和历史补下载都要完成以下检查。
+
+- 对照同步前后的目录，按作者列出新增正文数、最新日期、付费和未解决的失败项。核实没有覆盖旧文或重复入库。
+- 核对新增正文的来源头、文件路径、SHA-256、`index/articles.csv` 和 `reports/download_report_年份.csv`。猫笔刀还要逐篇核对 Markdown 和 HTML 的图片链接及可访问性。
+- 核对 `reports/download_failed_年份.csv` 的失败原因及补齐记录，`index/download_status.csv` 只保留仍未归档的 `paid` 和 `failed`。
+- 确认管理服务已加载更新后的清单，`/api/stats` 的 `downloaded`、`missing`、`paid`、`failed` 与全局目录及文件一致。服务未运行时直接检查生成的目录和文件。
+
+### wx-cli 升级
 
 `wx-cli` 的源码目录为 `~/.local/src/wx-cli-again`。升级方式：
 
@@ -119,15 +157,6 @@ wx doctor --json
 - 脚本路径：`~/.agents/skills/wechat-article-downloader/scripts/wechat_article_downloader.py`
 
 该脚本假设旧版单作者目录，迁移后不要直接对项目根目录运行。需要使用时，先在临时目录按旧结构执行，再把结果合并到目标作者目录；合并前统计文件、索引和状态影响。日常补下载优先通过本地管理服务完成。
-
-下载后需要确认：
-
-- 新文章是否进入 `data/authors/<author_id>/articles/年份/`；猫笔刀还需确认 `data/authors/maobidao/html/年份/` 是否生成。
-- `data/authors/<author_id>/index/articles.csv` 是否更新。
-- `data/authors/<author_id>/reports/download_report_年份.csv` 是否生成。
-- `data/authors/<author_id>/reports/download_failed_年份.csv` 是否记录不可下载项。
-- `data/authors/<author_id>/index/download_status.csv` 是否正确区分 `paid` 和 `failed`。
-- 页面 `/api/stats` 中的 `downloaded`、`missing`、`paid`、`failed` 是否与文件状态一致。
 
 ## 回答问题时的工作流
 
