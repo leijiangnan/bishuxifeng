@@ -116,6 +116,12 @@ def normalize_title(value: str) -> str:
     return re.sub(r"\s+", "", str(value or "").strip())
 
 
+def title_key(author_id: str, date: str, title: str) -> str:
+    # 猫笔刀在不同日期重复使用过短标题。其他作者沿用历史清单的匹配方式。
+    normalized = normalize_title(title)
+    return f"{date}|{normalized}" if author_id == "maobidao" else normalized
+
+
 def normalize_date(value: Any) -> str:
     match = re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", str(value or ""))
     if not match:
@@ -478,16 +484,16 @@ class ArticleLibrary:
         author_counts: dict[str, int] = {}
 
         def append_article(current: InventoryArticle) -> None:
-            title_key = (
+            key = (
                 current.author_id,
                 current.account,
-                normalize_title(current.title),
+                title_key(current.author_id, current.date, current.title),
             )
-            if current.url in seen_urls or title_key in seen_titles:
+            if current.url in seen_urls or key in seen_titles:
                 return
             articles.append(current)
             seen_urls.add(current.url)
-            seen_titles.add(title_key)
+            seen_titles.add(key)
             source_counts[current.account] = source_counts.get(current.account, 0) + 1
             author_counts[current.author_id] = author_counts.get(current.author_id, 0) + 1
 
@@ -543,7 +549,17 @@ class ArticleLibrary:
                     workbook.close()
 
             cache_path = self._wechat_cache_path(author.id)
-            for row_number, row in enumerate(read_csv(cache_path), 2):
+            cached = [
+                row for row in read_csv(cache_path)
+                if urlparse(row.get("url", "").strip()).hostname in WECHAT_HOSTS
+            ]
+            if author.id == "maobidao":
+                # 公开备份中没有可核实原文链接的文章，单独保留其永久链接。
+                cached.extend(
+                    row for row in read_csv(cache_path.with_name("moomoocat_articles.csv"))
+                    if re.fullmatch(r"https://www\.moomoocat\.net/posts/\d{6}(?:-\d+)?/", row.get("url", ""))
+                )
+            for row_number, row in enumerate(cached, 2):
                 title = str(row.get("title", "")).strip()
                 url = normalize_wechat_url(str(row.get("url", "")).strip())
                 account_name = str(row.get("account", "")).strip()
@@ -552,7 +568,7 @@ class ArticleLibrary:
                     author.account_by_username(account_username)
                     or author.account_by_name(account_name)
                 )
-                if not title or not account or urlparse(url).hostname not in WECHAT_HOSTS:
+                if not title or not account:
                     continue
                 append_article(
                     InventoryArticle(
@@ -853,7 +869,7 @@ class ArticleLibrary:
         return (
             {row.get("url", ""): row for row in rows if row.get("url")},
             {
-                normalize_title(row.get("title", "")): row
+                title_key(author_id, row.get("date", ""), row.get("title", "")): row
                 for row in rows
                 if row.get("title")
             },
@@ -866,7 +882,7 @@ class ArticleLibrary:
         return (
             {row.get("url", ""): row for row in rows if row.get("url")},
             {
-                (row.get("account", ""), normalize_title(row.get("title", ""))): row
+                (row.get("account", ""), title_key(author_id, row.get("date", ""), row.get("title", ""))): row
                 for row in rows
                 if row.get("title")
             },
@@ -880,14 +896,15 @@ class ArticleLibrary:
         status_by_url: dict[str, dict[str, str]] | None = None,
         status_by_title: dict[tuple[str, str], dict[str, str]] | None = None,
     ) -> tuple[str, str]:
-        indexed = by_url.get(item.url) or by_title.get(normalize_title(item.title))
+        key = title_key(item.author_id, item.date, item.title)
+        indexed = by_url.get(item.url) or by_title.get(key)
         if indexed:
             local_path = indexed.get("local_path", "")
             if local_path and (self.project_root / local_path).is_file():
                 return "downloaded", local_path
 
         status_row = (status_by_url or {}).get(item.url) or (status_by_title or {}).get(
-            (item.account, normalize_title(item.title))
+            (item.account, key)
         )
         if status_row and status_row.get("status") in {"paid", "failed"}:
             return status_row["status"], ""
@@ -1305,7 +1322,8 @@ class ArticleLibrary:
     def _existing_index_row(self, item: InventoryArticle) -> dict[str, str] | None:
         for row in read_csv(self._index_path(item.author_id)):
             if row.get("url") == item.url or (
-                normalize_title(row.get("title", "")) == normalize_title(item.title)
+                title_key(item.author_id, row.get("date", ""), row.get("title", ""))
+                == title_key(item.author_id, item.date, item.title)
             ):
                 return row
         return None

@@ -259,6 +259,26 @@ class ArticleLibraryTest(unittest.TestCase):
         self.assertEqual(stats["total"], 1)
         self.assertEqual(stats["accounts"], {"猫笔刀": 1})
 
+    def test_maobidao_mirror_preserves_recurring_titles(self) -> None:
+        root = self.root / "data/authors/maobidao"
+        url = "https://www.moomoocat.net/posts/231101/"
+        (root / "sources/moomoocat_articles.csv").write_text(
+            "account,title,date,url\n"
+            f"猫笔刀,传闻,2023-11-01,{url}\n"
+            "猫笔刀,传闻,2024-11-01,https://www.moomoocat.net/posts/241101/\n"
+            "猫笔刀,无效,2024-11-02,https://other.example/posts/241102/\n"
+        )
+        path = root / "articles/test.md"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("第一篇")
+        (root / "index/articles.csv").write_text(
+            f"title,date,url,local_path\n传闻,2023-11-01,{url},{path.relative_to(self.root)}\n"
+        )
+        self.library.load_inventory()
+        stats = self.library.stats("maobidao")
+        self.assertEqual((stats["total"], stats["downloaded"], stats["missing"]), (2, 1, 1))
+        self.assertEqual(self.library.local_file(article_id(url)), path.resolve())
+
     def test_reports_downloaded_status_and_returns_only_archive_files(self) -> None:
         self._write_index()
 

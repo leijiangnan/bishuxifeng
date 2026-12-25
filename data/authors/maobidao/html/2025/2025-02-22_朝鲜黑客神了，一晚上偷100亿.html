@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'">
+<title>朝鲜黑客神了，一晚上偷100亿 · 猫笔刀</title><link rel="stylesheet" href="../reader.css"></head>
+<body><main id="top"><nav><a href="../index.html#250222">猫笔刀　/　文章目录</a><a href="#comments">16 条留言 · 16 条回复 ↓</a></nav>
+<header><h1>朝鲜黑客神了，一晚上偷100亿</h1><div class="meta"><time>2025-02-22 22:33</time>　<a href="https://www.moomoocat.net/posts/250222/">备份页</a></div></header>
+<article class="content">
+<p>今晚吃大瓜了。昨晚就在我发文章的那一阵，国外粗大事了，bybit交易所遭受黑客攻击，损失了价值14亿美元的资产，这些资产主要是ETH，也就是我常说的二饼，市值仅次于BTC，也是唯二在美股有ETF的区块链资产。</p>
+<p>14亿刀，换算过来就是100亿人民币，这是普通人难以想象的天文数字，100亿的富豪在中国大概是500-550名的排次，如果你还没感觉，那我告诉你a股将近70%的上市公司市值不到100亿。</p>
+<p>那么大一笔钱，一个晚上被偷走了。</p>
+<p>bybit是全球大概top5-7的虚拟币交易所，根据公开资产证明它们平台的资产大概是160亿美元，这次被偷资产占比8.7%。事情曝光后大量恐慌用户提取资产，一天内提走了30亿+美元，bybit紧急从同业那里拆借了过桥贷款，才勉强扛住挤兑潮。</p>
+<p>我看了一些分析，bybit之前每年利润大概就是10-15亿美元，静态看的话差不多就是一年白干，但注意这是事发之前，被黑客攻击后平台安全形象大跌，大量资产撤离，盈利能力必然大幅下跌，这次14亿的窟窿可能要填好几年。</p>
+<p>……</p>
+<p>看标题你们已经提前知道黑客是谁了，经过链上数据追踪确定本次行动是朝鲜黑客组织Lazarus Group做的。很多人听说是朝鲜黑客通常会吃惊，因为那个国家普通老百姓连互联网都接触不到，竟然还有黑客？</p>
+<p>有的，而且非常厉害，都是朝鲜政府专门培养组织的，其它国家的黑客为了隐蔽行踪大都是独行侠，只有朝鲜的黑客是团队行动，背靠组织，人多力量大。常年在互联网上攻击各大交易所、区块链协议，已经成功很多次，加起来偷了几十亿美元。</p>
+<p>这次要恭喜将军，昨晚这把发大财了，我好奇去搜了一下朝鲜的外贸数据。一年进出口加起来也就不到30亿美元，中朝贸易占了99%，基本没别的国家和他们做生意。</p>
+<p>这30亿里朝鲜向中国出口4-5亿美元，你们多半想不到，出口商品最主要的是头发，卖到中国来进行加工，再做成假发卖到欧美，每年创汇将近2亿美元。剩下一半主要就是矿产原料和高丽参之类的。</p>
+<p>每年朝鲜要向中国进口24-25亿美元，减一下就算出来每年逆差将近20亿美元，是不是好奇逆差的20亿美元外汇哪来的？</p>
+<p>主要是外派劳工，朝鲜每年向中国、俄罗斯、非洲输送将近5万劳工，他们在外面打工挣的钱，70%要上交政府作为忠诚金，这部分大概是15-20亿美元每年。</p>
+<p>写到这我想起在上海的时候去过高丽宫饭店，想起那些热情敬业表演歌舞节目的朝鲜妹妹们，她们大都来自朝鲜国内政府官员家庭，来中国打工的收入就算到手只有30%，相比朝鲜国内应该也很富足了。</p>
+<p>除了外派劳工，这几年非常活跃的区块链黑客也成了朝鲜重要的创汇手段。我刻意详写了朝鲜的外贸数据，就是想让读者能够很深刻的感受到，14亿美元对隔壁国家意味着什么，差不多相当于他们3-4年出口总收入。</p>
+<p>所以我前面才说恭喜将军发大财了，抛开对错是非，主导这次行动的朝鲜黑客堪称他们的民族英雄，一个人（也可能几个人）就顶上了千千万姐妹们积蓄的长发，以及数万同胞海外打工的艰辛。</p>
+<p>……</p>
+<p>再说回这次黑客事件，到底怎么被偷的？</p>
+<p>现在交易所通常都会用冷钱包和多签钱包保存大宗资产，冷钱包是离线脱网的，多签钱包则需要多个不同的人同时签署才能转账，这两种钱包都不是纯粹意义上的黑客可以攻陷的，所以事发后我很好奇朝鲜人是怎么做到的。</p>
+<p>从目前透露的信息看，是多签钱包的其中一个授权人的电脑被黑了，伪造了一个假的前端ui，表面看是正常转账，但底下内容是授权恶意合约。第一个人被骗了不自知，发出去的命令，后面两个人也没仔细检查，最终3个人都确认同意，玩完。</p>
+<p>如果你们没看懂，我再举个通俗的场景比喻：</p>
+<p>公司财务部为了安全，每次转账都要求三个会计审批付款，骗子骗取了其中一个会计的信任，伪造了完全相同的付款单（金额、收款方都正确），但实际付款单背面用极小的字写着“同时授权修改公司账户权限”。三个会计只核对了正面信息就签字，导致账户授权骗子接管。</p>
+<p>这里面最核心的步骤是朝鲜黑客要黑掉第一个签署人的电脑，我不知道是怎么做到的，如果没有内鬼配合，很难想象纯靠互联网就能定位攻击。内鬼有可能是潜伏入职的朝鲜码农，也有可能是被收买的工作人员。这几年区块链行业招募东亚面孔的人都很谨慎，因为纯靠长相很难精确区分中、日、韩、朝。</p>
+<p>……</p>
+<p>再讲讲后续，14亿市值的eth被偷后已经分转到51个不同的匿名地址，如果是普通黑客，那就可以尝试谈判，给10-20%赏金双方和解。但是朝鲜黑客从来不和解，他们都是为国家和将军做事，没有谈判的权利和空间。</p>
+<p>但这次14亿美元的资产规模实在太大，大到很难在公链上不留痕迹的洗干净。tornado（混币器）的规模也才5亿美元，你扔14亿进去，就好比让姚明去幼儿园藏起来。</p>
+<p>目前双方是僵持住了，bybit希望行业内更多人协助跟踪和围剿这笔巨款，阻止对方变现，朝鲜那边倒也不着急，他们短期内洗不了，但是可以放长线慢慢洗。</p>
+<p>这14亿的eth不能直接卖成美元稳定币，那样会被追踪冻结的，他们能操作的具体路径大概是分批把eth换成btc，然后再化整为零，弄成成千上万的小账户，从一些亚洲的交易平台上卖出。这需要大量伪造kyc的账户，就算有朝鲜政府的支持也很难搞，所以洗钱的进度会很慢很慢，可能要5-10年。</p>
+<p>说实话每次吃到黑客的瓜都颇为感慨，这些人一次攻击得手就是几千万几个亿几十亿，难以想象这是什么样的体验。我只体验过被黑的滋味，一次资产授权漏洞被偷走4万美元，当时太沮丧了，还有就是深深的无力感。</p>
+<p>之后我关注了那个偷我钱的黑客地址，看着他又陆陆续续从别人钱包里掏走了将近1200万美元，那种感觉…真的…难以形容。</p>
+<p>今晚就这些吧。😽</p>
+
+
+</article>
+<section id="comments"><h2>精选留言</h2><div class="meta">16 条留言 · 16 条回复　·　来自 moomoocat.net</div>
+<ul class="post-comments">
+<li class="post-comment" id="c1">
+<p class="post-comment-header"><strong>小馒头</strong>（来自山东）</p>
+<p>你的生活环境大约是没有接触过卖头发这件事吧。90后小时候，很多农村地区女性卖头发常规操作。甚至有人给女孩子留长头发就是为了攒着卖。自己剪的长度形状等各方面受限，没有收头发的自己剪来的贵。贴着脖子剪到最短也不管什么发型不发型了，可以想象剪完以后会有多难看。到这个年代这件事对很多人来说，已经很难想象了，那是贫穷烙印下无数女孩子的青春甚至童年阴影。</p>
+<ul>
+<li class="post-comment" id="c2" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>谢谢分享，我以前确实不知道还有卖头发的生意…每个人的认知都是受生活局限的，所以还是要多探索多学习。<img src="../../assets/we-emoji/face/%E5%9B%A7.png" alt="囧" class="not-prose wechat-emoji" loading="lazy"></p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c3">
+<p class="post-comment-header"><strong>纯情打工崽~</strong>（来自福建）</p>
+<p>那说明还是干这个事赚钱啊我靠，我们那么老实正经干活才赚几个</p>
+<ul>
+<li class="post-comment" id="c4" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>区块链黑客是我见过来钱最快最轻松的，但干这个需要很高超的技术，而且不是勤学苦练就行，需要一些天赋，基本上都是码农里的天才那个级别的。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c5">
+<p class="post-comment-header"><strong>朱炜</strong>（来自山东）</p>
+<p>专业技术水平改变了人生！</p>
+<ul>
+<li class="post-comment" id="c6" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>这次领导行动的黑客，怎么也得加官晋爵，给封个上将不过分，整个国家3年的出口收入，妈呀，真的是泼天的财富。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c7">
+<p class="post-comment-header"><strong>Echo</strong>（来自上海）</p>
+<p>黑客地址你能关注，不能举报吗？</p>
+<ul>
+<li class="post-comment" id="c8" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>这就是去中心化公链的特点，银行账号能冻结，是因为所有数据都在银行的服务器上。公链节点几万个，分布在世界各地，除非要这几万个节点都愿意为我停止服务，回滚整个公链的数据，我得多大的脸啊。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c9">
+<p class="post-comment-header"><strong>不语</strong>（来自江苏）</p>
+<p>天才级别的码农，朝鲜是怎么培养出来的</p>
+<ul>
+<li class="post-comment" id="c10" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>我猜就是在学生里挖掘数学和代码的天才，国家集中培养，然后像安全局一样集中工作上班。另外朝鲜的黑客经常会采用社会工程学来攻击，所谓社会工程学，就是安排内鬼去别人的项目里工作，或者收买对方的工作人员。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c11">
+<p class="post-comment-header"><strong>瑞雪兆丰年</strong>（来自黑龙江）</p>
+<p>我们在银行卡里的钱会被网络黑客偷走吗？</p>
+<ul>
+<li class="post-comment" id="c12" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>黑客不会攻击传统银行的，因为他就算划走了数字也变不了现，最后还是会被冻结，白忙一场。我们国家现在取款20万以上就会被监控，要提前预约，还会偷偷审核你的资质，黑客就算是神仙也拿不走钱。但是那些化整为零的电诈集团可以蚂蚁搬家骗走不少赃款。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c13">
+<p class="post-comment-header"><strong>闽北花猪瘦肉</strong>（来自福建）</p>
+<p>另外，多签名几乎都是出于信任，后面的人很少会检查签名，检查签名很麻烦</p>
+<ul>
+<li class="post-comment" id="c14" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>本来多人签名的目的，是希望每一个人都能为安全计，独立审核和判断，但事实上我一看发起转账的是我的熟人，地址也没问题，顺手就点了，懒得再单独审核一次。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c15">
+<p class="post-comment-header"><strong>老梁</strong>（来自江苏）</p>
+<p>娃的同学说他爸爸是黑客<img src="../../assets/we-emoji/face/%E6%8D%82%E8%84%B8.png" alt="捂脸" class="not-prose wechat-emoji" loading="lazy"></p>
+<ul>
+<li class="post-comment" id="c16" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>用ddos攻击把学校网站搞瘫痪了也可以算是黑客，这是一个上下限差距很大的称谓，懂一点互联网技术可以做黑客，但要去偷几千万几亿，不是一般黑客能做到的。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c17">
+<p class="post-comment-header"><strong>Mike</strong>（来自广东）</p>
+<p>你为什么可以看到偷了你的黑客还偷了1200w？</p>
+<ul>
+<li class="post-comment" id="c18" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>公链上只要知道地址，就可以点过去看，它里面有多少钱，每一笔进进出出的明细都能看。一些著名的人，比如像孙宇晨，他的钱包地址也有几万个人关注，我也关注了，资产有6-7亿美元，而且只是他其中一个地址。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c19">
+<p class="post-comment-header"><strong>老姜头来炒股</strong>（来自北京）</p>
+<p>国内1个亿的人有多少名？5万？问了deepseek给出了数万的回答</p>
+<ul>
+<li class="post-comment" id="c20" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>福布斯和胡润的统计都是8-12万户家庭这个区间，精确的没有，大致是这个数量级。差不多每1万个中国人，就有一个亿级富豪。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c21">
+<p class="post-comment-header"><strong>文盲晨风</strong>（来自海南）</p>
+<p>还是黄金踏实，虽然交易繁琐，但看得见</p>
+<ul>
+<li class="post-comment" id="c22" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>从极端情况来看，买现货黄金，然后放到自己家里的保险箱，是最有安全感的投资。现在也很少再有小偷入室行窃了。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c23">
+<p class="post-comment-header"><strong>M</strong>（来自山东）</p>
+<p>500亿在中国排名多少？</p>
+<ul>
+<li class="post-comment" id="c24" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>500亿的话大概是30名-50名这个位置，为了确认答案我还特地去搜了一下，差不多就这区间。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c25">
+<p class="post-comment-header"><strong>猪兔子</strong>（来自浙江）</p>
+<p>不懂就问，链上偷钱，不犯法？</p>
+<ul>
+<li class="post-comment" id="c26" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>之前有黑客被抓到过，涉嫌诈骗罪，洗钱罪，是要坐牢的，但那是比较笨的黑客，真正厉害的很少听说被发现身份的。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c27">
+<p class="post-comment-header"><strong>超超王</strong>（来自河南）</p>
+<p>啊，这个数字是咋定的 想弄多少就多少吗</p>
+<ul>
+<li class="post-comment" id="c28" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>当时钱包里所有的eth就14亿，全部拿走了，其它资产像usdt和usdc就算被偷了也很快会被冻结，只有btc是可以偷了不怕被追踪的，但偷一次14亿动静这么大，不会再给你第二次机会了。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c29">
+<p class="post-comment-header"><strong>时间的沙漏</strong>（来自上海）</p>
+<p>top2或者3 口碑…经过这次事件貌似正面评价的更多一些 一天已经基本稳定下来了 但是确实有点伤…希望不会裁员吧<img src="../../assets/we-emoji/face/%E6%8D%82%E8%84%B8.png" alt="捂脸" class="not-prose wechat-emoji" loading="lazy"></p>
+<ul>
+<li class="post-comment" id="c30" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>前面有binance和coinbase，bybit不可能top2的，我觉得okx也比它们大，当然没有详细数据第三名往后就不太好排了。</p>
+</li>
+</ul>
+</li>
+<li class="post-comment" id="c31">
+<p class="post-comment-header"><strong>周加平</strong>（来自浙江）</p>
+<p>春寒料峭，DUANG</p>
+<ul>
+<li class="post-comment" id="c32" data-author="true">
+<p class="post-comment-header"><strong>猫笔刀(作者)</strong></p>
+<p>嗯，碎叫了，明天起来看宋亚东和张志磊的比赛，大家周末愉快<img src="../../assets/we-emoji/animal/%E7%8C%AA%E5%A4%B4.png" alt="猪头" class="not-prose wechat-emoji" loading="lazy"><img src="../../assets/we-emoji/other/%E6%9C%88%E4%BA%AE.png" alt="月亮" class="not-prose wechat-emoji" loading="lazy"></p>
+</li>
+</ul>
+</li>
+</ul></section>
+<nav><a href="../../html/2025/2025-02-21_%E5%8D%87%E6%B8%A9.html">← 较早一篇</a><a href="#top">回到顶部 ↑</a><a href="../../html/2025/2025-02-23_%E5%BC%83%E5%AD%90.html">较新一篇 →</a></nav></main></body></html>
